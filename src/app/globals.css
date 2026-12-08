@@ -1,26 +1,188 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --void: #05070b;
+  --paper: #f6f6f6;
+  --ink: #0b0d12;
+  --signal: #6aa4ff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-void: var(--void);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-signal: var(--signal);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Lenis handles smooth scrolling; native smooth-scroll would fight it. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Ruler strip along the top edge */
+.ticks {
+  height: 10px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 11px
+  );
+}
+
+/* Header has no background; its colours follow the section behind it. */
+.hdr {
+  --hdr-fg: #ffffff;
+  --hdr-inv: #0b0d12;
+  --hdr-bg-fade: rgba(255, 255, 255, 0.28);
+  color: var(--hdr-fg);
+  transition: color 0.35s ease;
+}
+.hdr[data-tone="light"] {
+  --hdr-fg: #0b0d12;
+  --hdr-inv: #ffffff;
+  --hdr-bg-fade: rgba(11, 13, 18, 0.22);
+}
+.hdr::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.hdr[data-solid="true"]::before {
+  opacity: 1;
+}
+.nav-link {
+  position: relative;
+  padding-block: 4px;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.hdr .nav-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--hdr-fg);
+  color: var(--hdr-inv);
+  box-shadow: inset 0 0 0 1px var(--hdr-fg);
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease 0.05s,
+    box-shadow 0.35s ease;
+}
+/* fill sweeps up from the bottom on hover, colours invert */
+.hdr .nav-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hdr-inv);
+  transform: translateY(101%);
+  transition:
+    transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+    background-color 0.35s ease;
+}
+.hdr .nav-btn:hover,
+.hdr .nav-btn:focus-visible {
+  color: var(--hdr-fg);
+}
+.hdr .nav-btn:hover::before,
+.hdr .nav-btn:focus-visible::before {
+  transform: translateY(0);
+}
+
+.display {
+  font-family: var(--font-display), Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+
+.label {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(1.5deg);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.float {
+  animation: float 9s ease-in-out infinite;
+}
+
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .float,
+  .pulse-dot,
+  .orbit-spin {
+    animation: none !important;
+  }
+}
+
+/* Custom target cursor (added by Cursor.tsx on mouse devices only) */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
 }
